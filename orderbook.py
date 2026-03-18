@@ -1,24 +1,3 @@
-"""
-Complexity Analysis
--------------------
-Q1  Why is a heap (priority queue) the right data structure for an order book? What would happen if you used a sorted list instead?
-A heap allows O(log n) insertions and fast O(1) access to the minimum (or maximum) element, making it ideal for retrieving the best bid and best ask dynamically as orders arrive. If a sorted list were used, finding the best price would be O(1), but inserting a new order into the middle of the list to maintain sorted order would take O(n) time, making it too slow for high-frequency trading.
-
-Q2  What is the time complexity of match_orders() in the worst case? Show your reasoning step by step.
-In the worst case, every `match_orders()` execution could match all `n` existing orders in the book. During a single match, `heappop` is called to remove orders, and occasionally `heappush` is performed for partial fills, both taking O(log n) time. Thus, if `k` matches occur (where k <= n), the complexity is O(k log n), leading to an overall worst-case time complexity of O(n log n).
-
-Q3  Polymarket’s real order book processes thousands of orders per second. If n = 1,000,000 active orders, how many operations does your match_orders() perform in the worst case? Is this acceptable?
-With n = 1,000,000, the worst-case scenario involves matching nearly all orders, requiring O(n log n) operations. Since log2(1,000,000) is roughly 20, matching all orders would take around 20 million operations. This is highly acceptable for modern computers, which can perform billions of operations per second, ensuring the order book remains responsive even under heavy volume.
-
-Q4  A naive implementation stores all orders in a plain list and scans it on every match. Compare its complexity to yours. At what value of n does your implementation become meaningfully faster?
-A naive list approach takes O(n) to find the best bid/ask and O(n) to remove matched orders, resulting in an O(n^2) worst-case matching complexity. My heap-based approach operates in O(k log n). The heap approach becomes meaningfully faster than O(n^2) once n grows past a few hundred elements (e.g., n > 100), as n^2 scales quadratically while n log n scales sub-linearly in comparison.
-
-Bonus Challenge Analysis
-------------------------
-Does your measured time match your theoretical Big O prediction? If not, explain why.
-Yes, the measured time generally matches the theoretical Big O prediction. Both the time to place N orders and the time to match them scale roughly as O(N log N). On the log-log plot, the curves appear nearly linear with a slope close to 1, as O(N log N) is very close to linear for these ranges of N. Constant factors (like Python overhead and object creation) dominate for small N, but the asymptotic O(N log N) behavior is visible as N approaches 100,000.
-"""
-
 import heapq
 import time
 import random
@@ -26,11 +5,7 @@ import matplotlib.pyplot as plt
 
 class OrderBook:
     def __init__(self):
-        # max-heap for bids: store (-price, timestamp/id, quantity)
-        # We need an auto-incrementing id to maintain stability and prevent
-        # tuple comparison from failing when prices are equal and quantities are different.
         self.bids = []
-        # min-heap for asks: store (price, timestamp/id, quantity)
         self.asks = []
         self.order_counter = 0
 
@@ -38,7 +13,6 @@ class OrderBook:
         """Add a buy order at the given price and quantity."""
         if quantity <= 0: return
         self.order_counter += 1
-        # Store as -price to simulate max-heap using Python's min-heap
         heapq.heappush(self.bids, (-price, self.order_counter, quantity))
 
     def place_ask(self, price: float, quantity: int) -> None:
@@ -82,13 +56,10 @@ class OrderBook:
             best_ask_price = best_ask_tuple[0]
 
             if best_bid_price >= best_ask_price:
-                # We have a match! Pop the orders
                 b_neg_price, b_id, b_qty = heapq.heappop(self.bids)
                 a_price, a_id, a_qty = heapq.heappop(self.asks)
 
-                # Rules for matching: Trade price = ask price (the seller sets the floor)
                 trade_price = a_price
-                # Trade quantity = min(bid quantity, ask quantity)
                 trade_qty = min(b_qty, a_qty)
 
                 trades.append({
@@ -101,7 +72,6 @@ class OrderBook:
                 rem_b_qty = b_qty - trade_qty
                 rem_a_qty = a_qty - trade_qty
 
-                # If quantities differ, the remaining portion stays in the book
                 if rem_b_qty > 0:
                     heapq.heappush(self.bids, (b_neg_price, b_id, rem_b_qty))
                 if rem_a_qty > 0:
@@ -145,29 +115,27 @@ def run_unit_tests():
     assert trades[0]['price'] == 0.55
     assert trades[0]['quantity'] == 80
     assert ob.best_ask() == 0.55
-    # The lowest ask got 80 fulfilled, so 100 - 80 = 20 remaining at 0.55
+
     assert ob.asks[0][2] == 20
     assert ob.best_bid() is None
     print("Test 3 (Partial fill) passed.")
 
-    # 4. Multiple matches in one call
     ob = OrderBook()
     ob.place_ask(0.40, 50)
     ob.place_ask(0.45, 50)
     ob.place_bid(0.50, 120)
     trades = ob.match_orders()
     assert len(trades) == 2
-    # The lowest ask gets matched first
+
     assert trades[0]['price'] == 0.40
     assert trades[0]['quantity'] == 50
     assert trades[1]['price'] == 0.45
     assert trades[1]['quantity'] == 50
-    # The bid still has 20 remaining at 0.50
+
     assert ob.best_bid() == 0.50
     assert ob.best_ask() is None
     print("Test 4 (Multiple matches in one call) passed.")
     
-    # 5. No-match scenario
     ob = OrderBook()
     ob.place_ask(0.60, 10)
     ob.place_bid(0.50, 10)
@@ -188,7 +156,6 @@ def run_benchmark():
     for n in ns:
         ob = OrderBook()
         
-        # We need realistic polymorphic-like prices between 0 and 1
         b_prices = [round(random.uniform(0.1, 0.45), 2) for _ in range(n // 2)]
         a_prices = [round(random.uniform(0.55, 0.9), 2) for _ in range(n // 2)]
         
@@ -200,7 +167,7 @@ def run_benchmark():
         
         place_t = end_time - start_time
         place_times.append(place_t)
-        
+
         ob.place_bid(1.0, 1000000) # Should match against all asks
         
         start_time = time.time()
@@ -223,7 +190,6 @@ def run_benchmark():
     plt.legend()
     plt.grid(True, which='both', ls='--', alpha=0.5)
     
-    # Save the plot
     plt.savefig('orderbook_benchmark.png')
     print("Benchmark completed. Plot saved as 'orderbook_benchmark.png'.")
 
