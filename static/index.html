@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Order Book</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+
+<body>
+    <nav class="navbar">
+        <div class="logo">
+            <svg viewBox="0 0 24 24" width="24" height="24" stroke="currentColor" stroke-width="2" fill="none"
+                stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5" />
+            </svg>
+            <span>Order Book</span>
+        </div>
+        <div class="search-bar">
+            <span>&#128269; Search markets...</span>
+        </div>
+        <div class="nav-links">
+            <a href="#">Log In</a>
+            <button class="btn-primary">Sign Up</button>
+        </div>
+    </nav>
+
+    <div class="main-content">
+        <div class="left-panel">
+            <div class="header-info">
+                <img src="https://picsum.photos/seed/polymarket1/80/80" alt="Avatar" class="market-avatar">
+                <h1>Order Book</h1>
+            </div>
+
+            <div class="market-stats">
+                <span class="chance" id="current-chance">4.0% chance</span>
+                <span class="trend up">&#9650; 1%</span>
+            </div>
+
+            <div class="chart-container">
+                <canvas id="priceChart"></canvas>
+            </div>
+
+            <div class="orderbook-preview">
+                <div class="ob-header">Order Book</div>
+                <div class="ob-columns">
+                    <div class="ob-col" id="bids-list">
+                        <!-- JS inject -->
+                    </div>
+                    <div class="ob-col" id="asks-list">
+                        <!-- JS inject -->
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="right-panel">
+            <div class="trade-card">
+                <div class="trade-tabs">
+                    <div style="display: flex; gap: 15px;">
+                        <button class="tab active" data-tab="buy">Buy</button>
+                        <button class="tab" data-tab="sell">Sell</button>
+                    </div>
+                    <div class="order-type">Market <span>&#8964;</span></div>
+                </div>
+
+                <div class="outcome-selector">
+                    <button class="outcome-btn yes active" data-outcome="yes">
+                        <span>Yes</span> <span class="price" id="yes-price">3.9&cent;</span>
+                    </button>
+                    <button class="outcome-btn no" data-outcome="no">
+                        <span>No</span> <span class="price" id="no-price">96.2&cent;</span>
+                    </button>
+                </div>
+
+                <div class="amount-input">
+                    <div class="amount-label">Amount</div>
+                    <div class="amount-field">
+                        <span class="currency">$</span>
+                        <input type="number" id="trade-amount" placeholder="0" value="10" min="0">
+                    </div>
+                </div>
+
+                <div class="quick-amounts">
+                    <button data-val="1">+$1</button>
+                    <button data-val="5">+$5</button>
+                    <button data-val="10">+$10</button>
+                    <button data-val="100">+$100</button>
+                    <button class="max-btn" data-val="max">Max</button>
+                </div>
+
+                <div class="trade-summary">
+                    <div class="row">
+                        <span>Avg price</span>
+                        <span id="avg-price">3.9&cent;</span>
+                    </div>
+                    <div class="row">
+                        <span>Shares</span>
+                        <span id="shares-received">0.00</span>
+                    </div>
+                    <div class="row">
+                        <span>Potential return</span>
+                        <span class="green" id="potential-return">$0.00 (0.00%)</span>
+                    </div>
+                </div>
+
+                <button class="action-btn" id="trade-btn">Trade</button>
+                <div class="terms">By trading, you agree to the Terms of Use.</div>
+            </div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+
+</html>
