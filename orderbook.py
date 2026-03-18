@@ -200,9 +200,7 @@ def run_benchmark():
         
         place_t = end_time - start_time
         place_times.append(place_t)
-
-        # To force lots of matches, let's artificially cross the spread 
-        # by adding a huge market-like order that spans the other side.
+        
         ob.place_bid(1.0, 1000000) # Should match against all asks
         
         start_time = time.time()
