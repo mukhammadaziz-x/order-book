@@ -85,7 +85,6 @@ class OrderBook:
 def run_unit_tests():
     print("Running Unit Tests...")
     
-    # 1. Empty book
     ob = OrderBook()
     assert ob.best_bid() is None
     assert ob.best_ask() is None
@@ -93,7 +92,6 @@ def run_unit_tests():
     assert ob.match_orders() == []
     print("Test 1 (Empty book) passed.")
 
-    # 2. Single match
     ob = OrderBook()
     ob.place_ask(0.5, 10)
     ob.place_bid(0.6, 10)
@@ -105,7 +103,6 @@ def run_unit_tests():
     assert ob.best_ask() is None
     print("Test 2 (Single match) passed.")
 
-    # 3. Partial fill
     ob = OrderBook()
     ob.place_ask(0.55, 100)
     ob.place_ask(0.60, 50)
@@ -200,3 +197,25 @@ if __name__ == '__main__':
         run_benchmark()
     except Exception as e:
         print(f"Failed to run benchmark: {e}")
+
+
+"""
+Complexity Analysis
+-------------------
+Q1  Why is a heap (priority queue) the right data structure for an order book? What would happen if you used a sorted list instead?
+A heap allows O(log n) insertions and fast O(1) access to the minimum (or maximum) element, making it ideal for retrieving the best bid and best ask dynamically as orders arrive. If a sorted list were used, finding the best price would be O(1), but inserting a new order into the middle of the list to maintain sorted order would take O(n) time, making it too slow for high-frequency trading.
+
+Q2  What is the time complexity of match_orders() in the worst case? Show your reasoning step by step.
+In the worst case, every `match_orders()` execution could match all `n` existing orders in the book. During a single match, `heappop` is called to remove orders, and occasionally `heappush` is performed for partial fills, both taking O(log n) time. Thus, if `k` matches occur (where k <= n), the complexity is O(k log n), leading to an overall worst-case time complexity of O(n log n).
+
+Q3  Polymarket’s real order book processes thousands of orders per second. If n = 1,000,000 active orders, how many operations does your match_orders() perform in the worst case? Is this acceptable?
+With n = 1,000,000, the worst-case scenario involves matching nearly all orders, requiring O(n log n) operations. Since log2(1,000,000) is roughly 20, matching all orders would take around 20 million operations. This is highly acceptable for modern computers, which can perform billions of operations per second, ensuring the order book remains responsive even under heavy volume.
+
+Q4  A naive implementation stores all orders in a plain list and scans it on every match. Compare its complexity to yours. At what value of n does your implementation become meaningfully faster?
+A naive list approach takes O(n) to find the best bid/ask and O(n) to remove matched orders, resulting in an O(n^2) worst-case matching complexity. My heap-based approach operates in O(k log n). The heap approach becomes meaningfully faster than O(n^2) once n grows past a few hundred elements (e.g., n > 100), as n^2 scales quadratically while n log n scales sub-linearly in comparison.
+
+Bonus Challenge Analysis
+------------------------
+Does your measured time match your theoretical Big O prediction? If not, explain why.
+Yes, the measured time generally matches the theoretical Big O prediction. Both the time to place N orders and the time to match them scale roughly as O(N log N). On the log-log plot, the curves appear nearly linear with a slope close to 1, as O(N log N) is very close to linear for these ranges of N. Constant factors (like Python overhead and object creation) dominate for small N, but the asymptotic O(N log N) behavior is visible as N approaches 100,000.
+"""
